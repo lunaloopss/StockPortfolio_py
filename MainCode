@@ -1,0 +1,196 @@
+from datetime import datetime
+import csv
+
+# ------------------------------------------------------------
+# Hardcoded stock prices (in USD per share)
+# ------------------------------------------------------------
+STOCK_PRICES = {
+    "AAPL": 180,    # Apple
+    "TSLA": 250,    # Tesla
+    "GOOGL": 140,   # Google (Alphabet)
+    "MSFT": 370,    # Microsoft
+    "AMZN": 150,    # Amazon
+}
+
+LINE = "=" * 55
+
+
+def show_welcome():
+    print(LINE)
+    print("      📊  WELCOME TO THE STOCK PORTFOLIO TRACKER  📊")
+    print(LINE)
+    print("""
+  This tracker calculates the total money you have invested in stocks.
+
+HOW IT WORKS (3 easy steps):
+  Step 1 -> Type the SYMBOL of a stock (example: AAPL)
+  Step 2 -> Type HOW MANY shares you own (example: 10)
+  Step 3 -> Type  done  when you have added all your stocks
+
+HELPFUL COMMANDS (type these instead of a stock symbol):
+  list    -> show available stocks and prices again
+  cart    -> see the stocks you have added so far
+  remove  -> remove a stock you added by mistake
+  help    -> show these instructions again
+  done    -> finish and see your total
+
+NOTE: Prices are fixed sample prices, not live market prices.
+""")
+    print(LINE)
+
+
+def show_available_stocks():
+    print("\n📈 AVAILABLE STOCKS AND PRICES")
+    print("-" * 40)
+    print(f"  {'SYMBOL':<10}{'PRICE PER SHARE':>20}")
+    print("-" * 40)
+    for symbol, price in STOCK_PRICES.items():
+        print(f"  {symbol:<10}{'$' + format(price, '.2f'):>20}")
+    print("-" * 40)
+
+
+def show_cart(portfolio):
+    if not portfolio:
+        print("\n🛒 You haven't added any stocks yet.")
+        return
+    print("\n🛒 STOCKS ADDED SO FAR")
+    print("-" * 40)
+    running_total = 0
+    for symbol, qty in portfolio.items():
+        value = STOCK_PRICES[symbol] * qty
+        running_total += value
+        print(f"  {symbol:<8} {qty:>4} shares   = ${value:,.2f}")
+    print("-" * 40)
+    print(f"  Running total: ${running_total:,.2f}")
+
+
+def get_quantity(symbol):
+    while True:
+        text = input(f"  How many shares of {symbol} do you own? (whole number, e.g. 10): ").strip()
+        if not text.isdigit():
+            print("  ⚠️  Please type a whole number like 5 or 20 (no letters, decimals or minus sign).")
+            continue
+        qty = int(text)
+        if qty == 0:
+            print("  ⚠️  Quantity must be at least 1.")
+            continue
+        return qty
+
+
+def remove_stock(portfolio):
+    if not portfolio:
+        print("  ⚠️  Nothing to remove yet.")
+        return
+    show_cart(portfolio)
+    symbol = input("\n  Which stock do you want to remove? (type the symbol): ").strip().upper()
+    if symbol in portfolio:
+        del portfolio[symbol]
+        print(f"  🗑️  {symbol} removed.")
+    else:
+        print(f"  ❌ {symbol} is not in your list.")
+
+
+def build_portfolio():
+    portfolio = {}
+    print("\n👉 Let's start! Type a stock symbol, or type 'help' for instructions.\n")
+
+    while True:
+        symbol = input("Enter stock symbol (or 'done' to finish): ").strip().upper()
+
+        if symbol == "":
+            print("  ⚠️  You didn't type anything. Try something like AAPL.")
+        elif symbol == "HELP":
+            show_welcome()
+        elif symbol == "LIST":
+            show_available_stocks()
+        elif symbol == "CART":
+            show_cart(portfolio)
+        elif symbol == "REMOVE":
+            remove_stock(portfolio)
+        elif symbol == "DONE":
+            if not portfolio:
+                print("  ⚠️  Please add at least one stock before typing 'done'.")
+            else:
+                return portfolio
+        elif symbol in STOCK_PRICES:
+            qty = get_quantity(symbol)
+            portfolio[symbol] = portfolio.get(symbol, 0) + qty
+            print(f"  ✅ Added {qty} share(s) of {symbol}. "
+                  f"You now have {portfolio[symbol]} in total.\n")
+        else:
+            print(f"  ❌ '{symbol}' is not available.")
+            print(f"     Please choose from: {', '.join(STOCK_PRICES)}  (type 'list' to see prices)")
+
+
+def display_summary(portfolio):
+    header = f"{'Stock':<8}{'Qty':>6}{'Price':>12}{'Value':>14}"
+    lines = [header, "-" * len(header)]
+    total = 0
+
+    for symbol, qty in portfolio.items():
+        price = STOCK_PRICES[symbol]
+        value = price * qty
+        total += value
+        lines.append(f"{symbol:<8}{qty:>6}{price:>12,.2f}{value:>14,.2f}")
+
+    lines.append("-" * len(header))
+    lines.append(f"{'TOTAL INVESTMENT':<26}{total:>14,.2f}")
+
+    print("\n💼 YOUR PORTFOLIO SUMMARY")
+    print("=" * len(header))
+    print("\n".join(lines))
+    print("=" * len(header))
+    print(f"\n🎉 You have invested a total of ${total:,.2f} across {len(portfolio)} stock(s).")
+    return lines, total
+
+
+def save_results(portfolio, lines, total):
+    print("\n💾 Would you like to save these results?")
+    print("   1 -> Save as a text file (.txt)")
+    print("   2 -> Save as a spreadsheet file (.csv, opens in Excel)")
+    print("   3 -> Don't save")
+
+    while True:
+        choice = input("Enter 1, 2 or 3: ").strip()
+        if choice in ("1", "2", "3"):
+            break
+        print("  ⚠️  Please type 1, 2 or 3.")
+
+    if choice == "1":
+        with open("portfolio_summary.txt", "w", encoding="utf-8") as f:
+            f.write("Stock Portfolio Summary\n")
+            f.write(f"Generated on: {datetime.now():%Y-%m-%d %H:%M:%S}\n\n")
+            f.write("\n".join(lines))
+        print("✅ Saved as 'portfolio_summary.txt' (in the same folder as this program).")
+
+    elif choice == "2":
+        with open("portfolio_summary.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["Stock", "Quantity", "Price", "Value"])
+            for symbol, qty in portfolio.items():
+                writer.writerow([symbol, qty, STOCK_PRICES[symbol], STOCK_PRICES[symbol] * qty])
+            writer.writerow(["TOTAL", "", "", total])
+        print("✅ Saved as 'portfolio_summary.csv' (in the same folder as this program).")
+
+    else:
+        print("Okay, results were not saved.")
+
+
+def main():
+    show_welcome()
+
+    while True:
+        show_available_stocks()
+        portfolio = build_portfolio()
+        lines, total = display_summary(portfolio)
+        save_results(portfolio, lines, total)
+
+        again = input("\nDo you want to track another portfolio? (yes/no): ").strip().lower()
+        if again not in ("yes", "y"):
+            print("\nThank you for using the Stock Portfolio Tracker. Goodbye! 👋")
+            break
+        print("\n" + LINE + "\n")
+
+
+if __name__ == "__main__":
+    main()
