@@ -1,4 +1,3 @@
-# CodeAlpha_StockPortfolio
 # 📊 Stock Portfolio Tracker
 
 A simple, beginner-friendly command-line program written in Python that calculates the **total value of your stock investments**.
