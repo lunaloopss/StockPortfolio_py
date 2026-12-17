@@ -1,7 +1,7 @@
 # CodeAlpha_StockPortfolio
 # 📊 Stock Portfolio Tracker
 
-A simple, beginner-friendly command-line program written in Python that calculates the **total value of your stock investments**. Built as **Task 2** of my **Python Programming Internship at CodeAlpha**.
+A simple, beginner-friendly command-line program written in Python that calculates the **total value of your stock investments**.
 
 ---
 
@@ -124,11 +124,5 @@ After the summary you can choose to save the result as:
 
 **Poornima Gayathri**
 GitHub: [@lunaloopss](https://github.com/lunaloopss)
-
-## 🏢 About the Internship
-
-This project was completed as part of the **Python Programming Internship at [CodeAlpha](https://www.codealpha.tech/)**.
-
----
 
 ⭐ If you found this project helpful, feel free to star the repo!
